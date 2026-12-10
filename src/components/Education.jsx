@@ -40,7 +40,7 @@ const courses = [
 // Master of Artificial Intelligence units completed so far, ordered by relevance
 const masterCourses = [
   'IFN680 Advanced Machine Learning',
-  'IFN500 Introduction to Data Science',
+  'IFN509 Introduction to Data Science',
   'MXN500 Introduction to Statistics for Data Science',
   'IFN735 Industry Project (Phase 1)',
   'IFN521 Trust and Artificial Intelligence',
@@ -53,7 +53,7 @@ const masterCourses = [
 // ordered by relevance; future units show a dot instead.
 const MASTER_UNITS = [
   { code: 'IFN680', title: 'Advanced Machine Learning', done: true },
-  { code: 'IFN500', title: 'Introduction to Data Science', done: true },
+  { code: 'IFN509', title: 'Introduction to Data Science', done: true },
   { code: 'MXN500', title: 'Introduction to Statistics for Data Science', done: true },
   { code: 'IFN735', title: 'Industry Project (Phase 1)', done: true },
   { code: 'IFN521', title: 'Trust and Artificial Intelligence', done: true },
