@@ -96,7 +96,7 @@ const DEGREES = [
     facts: [
       ['Level', 'Postgraduate'],
       ['Progress', `${masterCourses.length} units completed`],
-      ['GPA', '6.5 / 7.0'],
+      ['GPA', '6.500 / 7.0'],
     ],
   },
   {
@@ -113,7 +113,7 @@ const DEGREES = [
       ['Major', 'Computer Science'],
       ['Minor', 'Engineering Foundations'],
       ['Completed', `${courses.length} units`],
-      ['GPA', '6.6 / 7.0'],
+      ['GPA', '6.692 / 7.0'],
     ],
   },
 ]

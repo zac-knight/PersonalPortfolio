@@ -15,8 +15,8 @@ const FILES = {
     '  role: "Master of AI student",',
     '-  status: "undergrad",',
     '+  status: "postgrad",',
-    '  bachelor: { major: "Comp Sci", gpa: 6.6 },',
-    '+  masters: { field: "AI", gpa: 6.5 },',
+    '  bachelor: { major: "Comp Sci", gpa: 6.692 },',
+    '+  masters: { field: "AI", gpa: 6.500 },',
     '+  foundingPresident: "QUT AI & ML Society",',
     '  traits: [Curiosity, Leadership],',
     '}',
@@ -54,7 +54,7 @@ const SIDEBAR = [
   {
     heading: 'In progress 2',
     items: [
-      { title: 'Master of AI', sub: 'GPA 6.5 · Expected Jul 2027', time: 'Now', live: true },
+      { title: 'Master of AI', sub: 'GPA 6.500 · Expected Jul 2027', time: 'Now', live: true },
       { title: 'CRDC Industry Project', sub: 'RAG system · Team lead', time: 'Now', live: true },
     ],
   },
@@ -63,7 +63,7 @@ const SIDEBAR = [
     items: [
       { title: 'President of the Year', sub: 'QUT Guild Awards', time: '2026' },
       { title: 'Top 10 AI Innovators', sub: 'Australian Business Journal', time: '2026' },
-      { title: 'Bachelor of IT', sub: 'Graduated · GPA 6.6', time: '2025' },
+      { title: 'Bachelor of IT', sub: 'Graduated · GPA 6.692', time: '2025' },
       { title: 'AIML Hackathon', sub: '115+ participants · 20 teams', time: '2025' },
       { title: 'QPS Resource Hub', sub: '110 user stories', time: '2024' },
     ],

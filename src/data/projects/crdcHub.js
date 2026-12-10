@@ -7,13 +7,13 @@ const crdcHub = {
   title: 'CRDC Cotton Knowledge Hub',
   category: 'RAG analysis · QUT Industry Project × Cotton Research and Development Corporation',
   role: 'Work Integrated Learning Student · Team Leader, Team 16',
-  status: 'Phase 1 delivered Oct 2026 · Phase 2 (advanced and graph RAG, security fixes) in 2027',
+  status: 'Phase 1 delivered Oct 2026 · Phase 2 (advanced and graph RAG) in 2027',
   tagline: 'Reverse engineering, testing and analysing a RAG assistant over 40 years of cotton research.',
   description:
     'A citation grounded RAG assistant over nearly 2,000 cotton research reports (1986 to 2025). Leading a six person QUT team on a local copy of the system, we reverse engineered it into requirements and a 240 story backlog, and built 1,796 automated tests that surfaced 101 bugs. Mapping the retrieval pipeline, we estimated that one relevance checking step accounts for about 86% of the AI reading per question, and proposed a design that would cut that step from about 40 model calls to 3 or 4.',
   fullDescription: `The Cotton Research and Development Corporation (CRDC) has funded about 40 years of Australian cotton research. The findings sit in roughly 2,000 dense, two column PDF reports. The Knowledge Hub turns that archive into a natural language assistant: it retrieves the most relevant passages, writes an answer for one of three reader personas, and footnotes every claim with a citation that opens the source PDF at the exact paragraph.
 In August 2026, through a QUT Industry Project, my team (Team 16) took on the Knowledge Hub prototype. As team leader I coordinated six students across AI, Data Science and Cyber Security streams and ran the weekly meetings with the client. We worked from a local environment, with the Supabase backup restored into PostgreSQL, so nothing touched production services.
-Phase 1 was about understanding the system before changing it. We reverse engineered it into a business requirements document (35 requirements) and a detailed design backlog, expanded from 22 to 240 user stories, then built 1,796 automated Cypress and pytest tests. 92.6% passed, and the failures surfaced 101 bugs, 23 of them high priority. Alongside that we mapped the RAG pipeline's nine judgment points, estimated where its AI effort goes, researched a lightweight judge model for relevance checks, and ran prompt injection testing. Our Phase 2 plan, shaped with the client, focuses on advanced and graph RAG and on fixing the highest priority security issues.`,
+Phase 1 was about understanding the system before changing it. We reverse engineered it into a business requirements document (35 requirements) and a detailed design backlog, expanded from 22 to 240 user stories, then built 1,796 automated Cypress and pytest tests. 92.6% passed, and the failures surfaced 101 bugs, 23 of them high priority. Alongside that we mapped the RAG pipeline's nine judgment points, estimated where its AI effort goes, and researched a lightweight judge model for relevance checks. Our Phase 2 plan, shaped with the client, focuses on advanced and graph RAG.`,
   problemStatement: `From the code, we estimated that each question triggers about 40 separate reranker calls, one per candidate passage, accounting for about 86% of the AI reading effort, yet only five passages reach the answer. Settings quietly capped answers at one passage per report and five sources. The keyword search leg required every query word to match. A failed rerank request scored as "irrelevant", which could make the system decline answerable questions. With only 63 test questions and RAGAS run on 3 of them, no change could be proven better or worse.`,
   architecture: [
     {
@@ -69,8 +69,8 @@ Phase 1 was about understanding the system before changing it. We reverse engine
     },
     {
       area: 'Query gate',
-      finding: 'Off topic and injection questions paid the full retrieval and rerank cost before abstaining.',
-      change: 'Add a small judge model gate before retrieval that classifies each question as answerable, chat, off topic or injection.',
+      finding: 'Off topic questions paid the full retrieval and rerank cost before abstaining.',
+      change: 'Add a small judge model gate before retrieval that classifies each question as answerable, chat or off topic.',
       impact: 'Off topic questions turned away before retrieval',
     },
     {
@@ -118,7 +118,7 @@ Phase 1 was about understanding the system before changing it. We reverse engine
     },
     {
       title: 'Proposed RAG design',
-      body: 'Proposed a gated pipeline: an early relevance and safety gate, a reranker cascade where a cheap judge settles clear cases and only uncertain ones reach the paid model, and a final check that the answer supports the question, all behind a swappable component. Not yet implemented.',
+      body: 'Proposed a gated pipeline: an early relevance gate, a reranker cascade where a cheap judge settles clear cases and only uncertain ones reach the paid model, and a final check that the answer supports the question, all behind a swappable component. Not yet implemented.',
     },
     {
       title: 'Model evaluation plan',
@@ -127,10 +127,6 @@ Phase 1 was about understanding the system before changing it. We reverse engine
     {
       title: 'Requirements & automated testing',
       body: 'Reverse engineered the system into a 35 requirement BRD and a 240 story backlog, then built 1,796 automated Cypress and pytest tests across 60 areas. 1,663 passed (92.6%), and the failures surfaced 101 bugs, 23 of them high priority, plus 22 unfinished features.',
-    },
-    {
-      title: 'Security in the RAG path',
-      body: 'Ran a 15 case prompt injection baseline (7 passed, 6 partly passed, 2 failed), then scanned 80 attack prompts with NVIDIA\'s Garak. Found two PDF routes missing the authentication check and prepared a patch, validated statically, with live verification still to do.',
     },
   ],
   businessImpact: [
