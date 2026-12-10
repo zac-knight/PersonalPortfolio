@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { FaArrowLeft, FaChevronLeft, FaChevronRight, FaDownload, FaGithub, FaPlay, FaRegFileImage, FaTimes } from 'react-icons/fa'
 import ArchitectureDiagram from './ArchitectureDiagram'
 import ProjectFlair from './ProjectFlair'
+import Clip from './Clip'
+import ClipCaption from './ClipCaption'
 import accents from '../data/accents'
 import diagrams from '../data/diagrams'
 import diagramInfo from '../data/diagramInfo'
@@ -14,12 +17,18 @@ const fileName = (src) => decodeURIComponent(src.split('/').pop()).replace(/\s*-
 // ── Modal ─────────────────────────────────────────────────────────────────────
 function Modal({ onClose, children }) {
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    // Caught first and stopped, so Escape closes only this and not the whole project page
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
-  return (
+  // Rendered on the body so no panel it was opened from can clip or cover it
+  return createPortal(
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
       onClick={onClose}
@@ -34,62 +43,83 @@ function Modal({ onClose, children }) {
         </button>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
 
 // ── Gallery ───────────────────────────────────────────────────────────────────
-function Gallery({ images, title }) {
+function Gallery({ images, title, clip, aspect = '16 / 9' }) {
   const [active, setActive] = useState(0)
   const [modalOpen, setModalOpen] = useState(false)
-  const prev = () => setActive(i => (i - 1 + images.length) % images.length)
-  const next = () => setActive(i => (i + 1) % images.length)
+  const [clipTime, setClipTime] = useState(0)
+  // With a clip, it takes the first tab and the screenshots follow
+  const offset = clip ? 1 : 0
+  const total = images.length + offset
+  const showingClip = clip && active === 0
+  const shot = active - offset
+  const prev = () => setActive(i => (i - 1 + total) % total)
+  const next = () => setActive(i => (i + 1) % total)
+  // The lightbox only holds screenshots, so it steps through those
+  const stepShot = by => setActive(i => ((i - offset + by + images.length) % images.length) + offset)
+  const [w, h] = aspect.split('/').map(Number)
 
+  const sideButton = 'hidden sm:flex absolute top-1/2 -translate-y-1/2'
   const navButton = 'w-9 h-9 rounded-md bg-panel/90 border border-line flex items-center justify-center text-ink hover:bg-panel-2 transition-colors'
 
   return (
     <>
+      {/* Narrow the window on short screens so all of it fits below the nav (232px = nav, title bar, tabs, caption and a gap) */}
+      <div data-clip className="mx-auto" style={{ maxWidth: `max(320px, calc((100svh - 232px) * ${w / h}))` }}>
       <Window title={title} className="rounded-b-none">
-        <TabStrip items={images.map(fileName)} active={active} onSelect={setActive} icon={FaRegFileImage} />
-        <div className="relative aspect-video bg-[#0f0e0d]">
-          <img
-            key={active}
-            src={images[active]}
-            alt={`Screenshot ${active + 1}`}
-            className="pixel w-full h-full object-contain cursor-zoom-in"
-            onClick={() => setModalOpen(true)}
-          />
-          <button onClick={prev} aria-label="Previous screenshot" className={`absolute left-3 top-1/2 -translate-y-1/2 ${navButton}`}>
+        <TabStrip items={[...(clip ? ['▶ In action'] : []), ...images.map(fileName)]} active={active} onSelect={setActive} icon={FaRegFileImage} />
+        <div className="relative bg-[#0f0e0d]" style={{ aspectRatio: aspect }}>
+          {showingClip ? (
+            <Clip clip={clip} title={title} controls onTime={setClipTime} />
+          ) : (
+            <img
+              key={active}
+              src={images[shot]}
+              alt={`Screenshot ${shot + 1}`}
+              className="pixel w-full h-full object-contain cursor-zoom-in"
+              onClick={() => setModalOpen(true)}
+            />
+          )}
+          <button onClick={prev} aria-label="Previous screenshot" className={`${navButton} ${sideButton} left-3`}>
             <FaChevronLeft size={12} />
           </button>
-          <button onClick={next} aria-label="Next screenshot" className={`absolute right-3 top-1/2 -translate-y-1/2 ${navButton}`}>
+          <button onClick={next} aria-label="Next screenshot" className={`${navButton} ${sideButton} right-3`}>
             <FaChevronRight size={12} />
           </button>
-          <span className="absolute bottom-3 right-3 font-mono text-[11px] px-2 py-1 rounded bg-black/60 text-body">
-            {String(active + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
-          </span>
+          {!showingClip && (
+            <span className="absolute bottom-3 right-3 font-mono text-[11px] px-2 py-1 rounded bg-black/60 text-body">
+              {String(shot + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
+            </span>
+          )}
         </div>
+        {showingClip && clip.captions && <ClipCaption captions={clip.captions} time={clipTime} />}
       </Window>
+      </div>
 
       {modalOpen && (
         <Modal onClose={() => setModalOpen(false)}>
           <div className="flex flex-col gap-3">
             <div className="rounded-lg overflow-hidden border border-line bg-panel">
               <img
-                src={images[active]}
-                alt={`Screenshot ${active + 1}`}
+                src={images[shot]}
+                alt={`Screenshot ${shot + 1}`}
                 className="w-full object-contain"
                 style={{ maxHeight: 'calc(100vh - 160px)' }}
               />
             </div>
             <div className="flex items-center justify-center gap-4">
-              <button onClick={prev} aria-label="Previous screenshot" className={navButton}>
+              <button onClick={() => stepShot(-1)} aria-label="Previous screenshot" className={navButton}>
                 <FaChevronLeft size={12} />
               </button>
               <span className="font-mono text-[12px] text-body">
-                {active + 1} / {images.length}
+                {shot + 1} / {images.length}
               </span>
-              <button onClick={next} aria-label="Next screenshot" className={navButton}>
+              <button onClick={() => stepShot(1)} aria-label="Next screenshot" className={navButton}>
                 <FaChevronRight size={12} />
               </button>
             </div>
@@ -191,9 +221,11 @@ export default function ProjectDetail({ project, onBack }) {
         </button>
         <div className="flex items-center gap-3">
           {project.repo && (
-            <Button href={project.repo} target="_blank" rel="noopener noreferrer" variant="ghost" className="hidden sm:inline-flex">
-              <FaGithub size={12} /> View code
-            </Button>
+            <span className="hidden sm:contents">
+              <Button href={project.repo} target="_blank" rel="noopener noreferrer" variant="ghost">
+                <FaGithub size={12} /> View code
+              </Button>
+            </span>
           )}
           {project.link && (
             <Button href={project.link} target="_blank" rel="noopener noreferrer" variant={project.tryNote ? 'try' : 'primary'}>
@@ -250,10 +282,10 @@ export default function ProjectDetail({ project, onBack }) {
         </div>
       </header>
 
-      <div className="relative z-[1] px-6 sm:px-12 lg:px-20 xl:px-28 pb-12 sm:pb-16">
+      <div className="relative z-[1] px-3 sm:px-12 lg:px-20 xl:px-28 pb-12 sm:pb-16">
         <div className="rounded-lg border border-line overflow-hidden bg-canvas">
-          <Painted variant="dusk" className="px-4 sm:px-10 lg:px-14 pt-8 sm:pt-12">
-            <Gallery images={project.images} title={project.title} />
+          <Painted variant="dusk" className="px-2 sm:px-10 lg:px-14 pt-4 sm:pt-12">
+            <Gallery images={project.images} title={project.title} clip={project.clip} aspect={project.aspect} />
           </Painted>
           {project.notice && (
             <p className="border-t border-line px-5 sm:px-6 py-3 text-[13px] text-body">

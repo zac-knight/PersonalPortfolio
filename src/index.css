@@ -267,6 +267,10 @@ html.has-cursor * {
 }
 
 /* Intro curtain */
+html.intro-lock,
+html.intro-lock body {
+  overflow: hidden !important;
+}
 .intro {
   /* starts at INTRO_MS - 150 and lasts EXIT_MS (fx.jsx) */
   animation: intro-out 1.2s cubic-bezier(0.45, 0, 0.25, 1) 4.8s both;

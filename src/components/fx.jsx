@@ -119,6 +119,25 @@ function buildStages(W, H, dpr) {
   return { x0, y0, bw, bh, stages }
 }
 
+// Stop any scrolling until unlocked. The class hides the scrollbar; the listeners
+// cover what that misses (iOS touch scrolling, and the case study overlay).
+function lockScroll() {
+  const root = document.documentElement
+  const block = e => e.preventDefault()
+  const keys = [' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']
+  const blockKeys = e => keys.includes(e.key) && e.preventDefault()
+  root.classList.add('intro-lock')
+  window.addEventListener('wheel', block, { passive: false })
+  window.addEventListener('touchmove', block, { passive: false })
+  window.addEventListener('keydown', blockKeys)
+  return () => {
+    root.classList.remove('intro-lock')
+    window.removeEventListener('wheel', block)
+    window.removeEventListener('touchmove', block)
+    window.removeEventListener('keydown', blockKeys)
+  }
+}
+
 export function Intro() {
   const [show] = useState(() => {
     if (prefersReduced()) return false
@@ -145,7 +164,7 @@ export function Intro() {
     } catch {
       /* ignore */
     }
-    document.body.style.overflow = 'hidden'
+    const unlockScroll = lockScroll()
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
     const dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -235,7 +254,7 @@ export function Intro() {
     frame = requestAnimationFrame(tick)
     const done = setTimeout(() => {
       setGone(true)
-      document.body.style.overflow = ''
+      unlockScroll()
     }, INTRO_MS - 150 + EXIT_MS + 100)
     // Once the hero has finished entering, later .rise elements shouldn't wait
     const clear = setTimeout(() => root.style.removeProperty('--intro'), INTRO_MS + 2000)
@@ -243,7 +262,7 @@ export function Intro() {
       cancelAnimationFrame(frame)
       clearTimeout(done)
       clearTimeout(clear)
-      document.body.style.overflow = ''
+      unlockScroll()
     }
   }, [show])
 

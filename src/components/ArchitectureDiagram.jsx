@@ -51,7 +51,7 @@ export default function ArchitectureDiagram({ layers, nodes, edges, info = {} })
     if (i === selected) return close()
     setSelected(i)
     // Don't let the card cover the box that was just picked
-    if (el.getBoundingClientRect().bottom > window.innerHeight - 220) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    if (el.getBoundingClientRect().bottom > window.innerHeight - 300) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }
   const stepButton = 'rounded-md border border-line px-3 py-1.5 text-[13px] text-ink hover:bg-panel-2 transition-colors'
 
@@ -65,7 +65,34 @@ export default function ArchitectureDiagram({ layers, nodes, edges, info = {} })
         close()
       }}
     >
-      <div className="overflow-x-auto">
+      {/* Phones: the same boxes stacked layer by layer, at a readable size */}
+      <ol className="md:hidden p-3" aria-label="System architecture, top to bottom">
+        {layers.map((name, layer) => (
+          <li key={name}>
+            {layer > 0 && <div aria-hidden className="py-1 text-center text-mute leading-none">↓</div>}
+            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-mute">{name}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {nodes.filter(n => n[2] === layer).sort((a, b) => a[1] - b[1]).map(([id, , , title, lines, tone], i, row) => (
+                <button
+                  key={id}
+                  onClick={e => choose(id, e.currentTarget)}
+                  aria-pressed={open?.id === id}
+                  className={`rounded-lg border px-2.5 py-2.5 text-center transition-opacity ${
+                    // an odd one out takes the whole row
+                    row.length % 2 && i === row.length - 1 ? 'col-span-2' : ''
+                  } ${open?.id === id ? 'border-2 border-flame' : tone === 'highlight' ? 'border-flame' : tone === 'optional' ? 'border-dashed border-[#6d6861]' : 'border-[#38342f]'} ${
+                    tone === 'highlight' ? 'bg-flame/15' : 'bg-[#1f1c19]'
+                  } ${linked(id) ? '' : 'opacity-40'}`}
+                >
+                  <span className="block text-[13px] font-medium leading-snug text-ink">{title}</span>
+                  <span className="mt-1 block text-[11px] leading-snug text-body">{lines.join(' ')}</span>
+                </button>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="hidden md:block overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${height}`} className="block w-full min-w-[720px]" role="group" aria-label="System architecture diagram">
           <defs>
             {[['arrow', '#6d6861'], ['arrow-on', 'var(--color-flame)']].map(([id, fill]) => (
@@ -148,6 +175,12 @@ export default function ArchitectureDiagram({ layers, nodes, edges, info = {} })
             <button onClick={close} aria-label="Close description" className={stepButton}>✕</button>
           </div>
           <p className="mt-2 text-[14px] leading-relaxed text-body">{info[open.title] ?? open.lines.join(' ')}</p>
+          {/* There are no drawn lines on a phone, so say where this leads */}
+          {edges.some(([a]) => a === open.id) && (
+            <p className="md:hidden mt-2 text-[12px] text-mute">
+              Leads to: <span className="text-ink">{edges.filter(([a]) => a === open.id).map(([, b]) => boxes[b].title).join(', ')}</span>
+            </p>
+          )}
           <div className="mt-3 flex items-center justify-between gap-3">
             <button onClick={() => step(-1)} className={stepButton}>← Previous</button>
             <span className="font-mono text-[11px] text-mute">{selected + 1} / {nodes.length}</span>
@@ -156,9 +189,8 @@ export default function ArchitectureDiagram({ layers, nodes, edges, info = {} })
         </div>
       )}
       <figcaption className="flex flex-wrap justify-between gap-2 border-t border-line px-4 py-3 text-[12px] text-mute">
-        <span>Click any box to see what it does</span>
+        <span><span className="md:hidden">Tap</span><span className="hidden md:inline">Click</span> any box to see what it does</span>
         {nodes.some(n => n[5] === 'optional') && <span>Dashed = optional</span>}
-        <span className="sm:hidden">Swipe sideways to see it all →</span>
       </figcaption>
     </figure>
   )

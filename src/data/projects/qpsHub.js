@@ -8,6 +8,15 @@ const qpsHub = {
   ...routes.qpsHub,
   // Screenshot frame shape (the captures are 1918 × ~988)
   aspect: '1918 / 988',
+  // A silent loop of the app being used
+  clip: { src: `${base}projects/qpsHub/clip.mp4`, poster: `${base}projects/qpsHub/clip-poster.jpg`,
+    // [start in seconds, tag, what is happening]
+    captions: [
+      [0, 'Dashboard', 'All your courses in one place'],
+      [1.7, 'Course page', 'Each course has its own home'],
+      [5, 'Announcements', 'Instructors post updates for their class'],
+    ],
+  },
   category: 'QUT Capstone × Queensland Police Service',
   tagline: 'Centralised learning continuity for Queensland Police investigators.',
   description:

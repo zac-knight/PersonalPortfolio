@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { FaArrowRight, FaDownload, FaGithub, FaPlay, FaRegFileImage } from 'react-icons/fa'
 import projects from '../data'
 import { SplitText } from './fx'
+import Clip from './Clip'
+import ClipCaption from './ClipCaption'
 import Lightbox from './Lightbox'
 import { Button, LiveMeta, Painted, Reveal, SectionHeader, StatRow, TabStrip, Window } from './ui'
 
@@ -10,10 +12,15 @@ const fileName = (src) => decodeURIComponent(src.split('/').pop()).replace(/\s*-
 
 function ScreenshotWindow({ project }) {
   const [active, setActive] = useState(0)
+  const [clipTime, setClipTime] = useState(0)
   const [paused, setPaused] = useState(false)
   const [zoomed, setZoomed] = useState(null) // index open in the lightbox
   const [onScreen, setOnScreen] = useState(false)
   const ref = useRef(null)
+  // With a clip, it takes the first tab and the screenshots follow
+  const offset = project.clip ? 1 : 0
+  const total = project.images.length + offset
+  const showingClip = project.clip && active === 0
 
   // Rotate only while this project is on screen; leaving resets it to the first
   // screenshot (and clears any manual pause) so returning starts from the top
@@ -46,16 +53,17 @@ function ScreenshotWindow({ project }) {
   }, [])
 
   useEffect(() => {
-    if (!onScreen || paused || zoomed !== null) return
-    const timer = setInterval(() => setActive(i => (i + 1) % project.images.length), 7000)
+    // The clip loops on its own, so only the screenshots rotate
+    if (!onScreen || paused || zoomed !== null || showingClip) return
+    const timer = setInterval(() => setActive(i => (i + 1) % total), 7000)
     return () => clearInterval(timer)
-  }, [onScreen, paused, zoomed, project.images.length])
+  }, [onScreen, paused, zoomed, showingClip, total])
 
   return (
-    <div ref={ref} className="w-full min-w-0">
+    <div ref={ref} data-clip className="w-full min-w-0">
     <Window title={project.title} className="w-full min-w-0">
       <TabStrip
-        items={project.images.map(fileName)}
+        items={[...(project.clip ? ['▶ In action'] : []), ...project.images.map(fileName)]}
         active={active}
         onSelect={i => { setActive(i); setPaused(true) }}
         icon={FaRegFileImage}
@@ -63,18 +71,21 @@ function ScreenshotWindow({ project }) {
         onMouseLeave={() => setPaused(false)}
       />
       <div
-        className="relative bg-[#0f0e0d] overflow-hidden cursor-zoom-in"
+        className={`relative bg-[#0f0e0d] overflow-hidden ${showingClip ? '' : 'cursor-zoom-in'}`}
         style={{ aspectRatio: project.aspect || '16 / 10' }}
-        data-cursor="enlarge"
-        role="button"
-        tabIndex={0}
-        aria-label="Open screenshot full screen"
-        onClick={() => setZoomed(active)}
-        onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setZoomed(active))}
+        {...(!showingClip && {
+          'data-cursor': 'enlarge',
+          role: 'button',
+          tabIndex: 0,
+          'aria-label': 'Open screenshot full screen',
+          onClick: () => setZoomed(active - offset),
+          onKeyDown: e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setZoomed(active - offset)),
+        })}
       >
-        {onScreen && (
+        {onScreen && !showingClip && (
           <div key={active} aria-hidden className="absolute left-0 top-0 z-10 h-[2px] bg-flame/80 progress-bar" style={{ animationPlayState: paused || zoomed !== null ? 'paused' : 'running' }} />
         )}
+        {showingClip && <Clip clip={project.clip} title={project.title} onTime={setClipTime} />}
         {project.images.map((src, i) => (
           <img
             key={src}
@@ -82,20 +93,23 @@ function ScreenshotWindow({ project }) {
             alt={`${project.title}: ${fileName(src).replace(/\.\w+$/, '')}`}
             loading="lazy"
             className={`absolute inset-0 w-full h-full object-contain transition-[opacity,transform,filter] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              i === active ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-[1.06] blur-sm'
+              i + offset === active ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-[1.06] blur-sm'
             }`}
           />
         ))}
-        <span className="absolute bottom-3 right-3 font-mono text-[11px] px-2 py-1 rounded bg-black/60 text-body">
-          {String(active + 1).padStart(2, '0')} / {String(project.images.length).padStart(2, '0')}
-        </span>
+        {!showingClip && (
+          <span className="absolute bottom-3 right-3 font-mono text-[11px] px-2 py-1 rounded bg-black/60 text-body">
+            {String(active - offset + 1).padStart(2, '0')} / {String(project.images.length).padStart(2, '0')}
+          </span>
+        )}
       </div>
+      {showingClip && project.clip.captions && <ClipCaption captions={project.clip.captions} time={clipTime} />}
       {zoomed !== null && (
         <Lightbox
           images={project.images.map(src => ({ src, alt: `${project.title}: ${fileName(src).replace(/\.\w+$/, '')}`, caption: fileName(src).replace(/\.\w+$/, '') }))}
           index={zoomed}
           onIndex={i => setZoomed(typeof i === 'function' ? i(zoomed) : i)}
-          onClose={() => { setActive(zoomed); setZoomed(null) }}
+          onClose={() => { setActive(zoomed + offset); setZoomed(null) }}
         />
       )}
     </Window>
