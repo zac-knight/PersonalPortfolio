@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { FaArrowLeft, FaChevronLeft, FaChevronRight, FaDownload, FaGithub, FaPlay, FaRegFileImage, FaTimes } from 'react-icons/fa'
-import { Button, Eyebrow, Hatch, LiveMeta, Painted, StatRow, TabStrip, Window } from './ui'
+import ArchitectureDiagram from './ArchitectureDiagram'
+import ProjectFlair from './ProjectFlair'
+import accents from '../data/accents'
+import diagrams from '../data/diagrams'
+import diagramInfo from '../data/diagramInfo'
+import { More } from './viz'
+import { Button, CountUp, Eyebrow, Hatch, LiveMeta, Painted, StatRow, TabStrip, Window } from './ui'
 
 // Tab labels show the file name with any hyphens turned into spaces
 const fileName = (src) => decodeURIComponent(src.split('/').pop()).replace(/\s*-\s*/g, ' ')
@@ -157,6 +163,9 @@ function Block({ tag, label, title, children }) {
   )
 }
 
+// Up to the first full stop that ends a sentence
+const firstSentence = text => text.match(/^.*?[.?!](?=\s|$)/s)?.[0] ?? text
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function ProjectDetail({ project, onBack }) {
   useEffect(() => {
@@ -169,14 +178,16 @@ export default function ProjectDetail({ project, onBack }) {
   const tag = () => String(++section).padStart(2, '0')
 
   return (
-    <div className="min-h-screen bg-canvas">
+    // Everything on the page that uses the accent colour picks up the project's own
+    <div className="min-h-screen bg-canvas" style={{ '--color-flame': accents[project.slug] }}>
       <nav className="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md dots-b flex items-center justify-between h-16 sm:h-[72px] px-6 sm:px-12 lg:px-20 xl:px-28">
         <button
           onClick={onBack}
           className="flex items-center gap-2 text-body hover:text-ink transition-colors"
         >
           <FaArrowLeft size={12} />
-          Back to portfolio
+          <span className="sm:hidden">Back</span>
+          <span className="hidden sm:inline">Back to portfolio</span>
         </button>
         <div className="flex items-center gap-3">
           {project.repo && (
@@ -185,14 +196,18 @@ export default function ProjectDetail({ project, onBack }) {
             </Button>
           )}
           {project.link && (
-            <Button href={project.link} target="_blank" rel="noopener noreferrer">
+            <Button href={project.link} target="_blank" rel="noopener noreferrer" variant={project.tryNote ? 'try' : 'primary'}>
               <FaPlay size={10} /> {project.linkLabel || 'Watch demo'}
             </Button>
           )}
         </div>
       </nav>
 
-      <header className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6 lg:gap-16 px-6 sm:px-12 lg:px-20 xl:px-28 pt-14 sm:pt-20 pb-12">
+      <header className="relative isolate grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6 lg:gap-16 px-6 sm:px-12 lg:px-20 xl:px-28 pt-14 sm:pt-20 pb-12">
+        {/* Runs on past the header and fades out, so there's no hard edge */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 -bottom-72 -z-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-22rem),transparent)]">
+          <ProjectFlair slug={project.slug} />
+        </div>
         <div className="flex flex-col gap-7">
           <div>
             <Eyebrow tag="Case study">{project.category || 'Project'}</Eyebrow>
@@ -205,6 +220,14 @@ export default function ProjectDetail({ project, onBack }) {
             <p className="text-[13px] text-mute">
               <span className="text-flame">Role</span> · {project.role}
             </p>
+          )}
+          {project.tryNote && (
+            <div className="flex flex-col items-start gap-3">
+              <Button href={project.link} target="_blank" rel="noopener noreferrer" variant="try">
+                <FaPlay size={10} /> {project.linkLabel} <span aria-hidden>↗</span>
+              </Button>
+              <p className="text-[13px] text-ink/80">{project.tryNote}</p>
+            </div>
           )}
         </div>
         <div className="flex flex-col justify-between gap-6 lg:items-end">
@@ -227,11 +250,16 @@ export default function ProjectDetail({ project, onBack }) {
         </div>
       </header>
 
-      <div className="px-6 sm:px-12 lg:px-20 xl:px-28 pb-12 sm:pb-16">
-        <div className="rounded-lg border border-line overflow-hidden">
+      <div className="relative z-[1] px-6 sm:px-12 lg:px-20 xl:px-28 pb-12 sm:pb-16">
+        <div className="rounded-lg border border-line overflow-hidden bg-canvas">
           <Painted variant="dusk" className="px-4 sm:px-10 lg:px-14 pt-8 sm:pt-12">
             <Gallery images={project.images} title={project.title} />
           </Painted>
+          {project.notice && (
+            <p className="border-t border-line px-5 sm:px-6 py-3 text-[13px] text-body">
+              <span className="text-flame">Note</span> · {project.notice}
+            </p>
+          )}
           {project.businessImpact?.length > 0 && (
             <StatRow
               stats={project.businessImpact.map(b => ({ label: b.label, value: b.stat }))}
@@ -244,18 +272,42 @@ export default function ProjectDetail({ project, onBack }) {
       <Hatch />
 
       <Block tag={tag()} label="Overview" title="About the project">
-        <div className="space-y-5">
-          {project.fullDescription.split('\n').map((para, i) => (
+        <p className="text-body leading-relaxed mb-5">{project.fullDescription.split('\n')[0]}</p>
+        <More label="Read the full story">
+          {project.fullDescription.split('\n').slice(1).map((para, i) => (
             <p key={i} className="text-body leading-relaxed">{para}</p>
           ))}
-        </div>
+        </More>
       </Block>
 
       <Block tag={tag()} label="Problem" title="What needed solving">
         <p className="font-serif text-ink/90 text-xl sm:text-2xl leading-relaxed border-l-2 border-flame/60 pl-6">
-          {project.problemStatement}
+          {firstSentence(project.problemStatement)}
         </p>
+        <More label="More on the problem" className="mt-5">
+          <p className="text-body leading-relaxed">
+            {project.problemStatement.slice(firstSentence(project.problemStatement).length).trim()}
+          </p>
+        </More>
       </Block>
+
+      {project.results && (
+        <Block tag={tag()} label="Results" title="Before and after">
+          <div className="flex flex-col divide-y divide-line">
+            {project.results.map(r => (
+              <div key={r.label} className="py-6 first:pt-0 last:pb-0">
+                <p className="text-[12px] uppercase tracking-wide text-mute">{r.label}</p>
+                <div className="mt-3 flex items-end gap-5 sm:gap-10">
+                  <p><span className="block font-serif text-4xl sm:text-5xl text-mute">{r.from[0]}</span><span className="text-[13px] text-mute">{r.from[1]}</span></p>
+                  <span aria-hidden className="pb-8 text-2xl text-flame">→</span>
+                  <p><span className="block font-serif text-5xl sm:text-7xl text-flame"><CountUp value={r.to[0]} /></span><span className="text-[13px] text-ink">{r.to[1]}</span></p>
+                </div>
+                {r.note && <p className="mt-3 text-[13px] text-body">{r.note}</p>}
+              </div>
+            ))}
+          </div>
+        </Block>
+      )}
 
       {project.video && (
         <Block tag="▸" label="Demo video">
@@ -265,6 +317,17 @@ export default function ProjectDetail({ project, onBack }) {
 
       {project.architecture?.length > 0 && (
         <Block tag={tag()} label="Architecture" title="System architecture">
+          {diagrams[project.slug] && (
+            <div className="mb-6 flex flex-col gap-8">
+              {[diagrams[project.slug]].flat().map((diagram, i) => (
+                <div key={diagram.title ?? i}>
+                  {diagram.title && <h3 className="font-serif text-xl text-ink mb-3">{diagram.title}</h3>}
+                  <ArchitectureDiagram {...diagram} info={diagramInfo[project.slug]} />
+                </div>
+              ))}
+            </div>
+          )}
+          <More label="How each layer works">
           <div className="rounded-lg border border-line overflow-hidden">
             {project.architecture.map((item, i) => (
               <div
@@ -278,6 +341,7 @@ export default function ProjectDetail({ project, onBack }) {
               </div>
             ))}
           </div>
+          </More>
         </Block>
       )}
 
@@ -285,23 +349,23 @@ export default function ProjectDetail({ project, onBack }) {
         <Block tag={tag()} label="Analysis" title="Findings and proposed fixes">
           <div className="rounded-lg border border-line overflow-hidden">
             {project.optimisations.map((o, i) => (
-              <div
-                key={o.area}
-                className={`grid grid-cols-1 md:grid-cols-[150px_1fr_1fr_170px] gap-3 md:gap-6 px-6 py-5 bg-panel/50 ${
-                  i > 0 ? 'border-t border-line' : ''
-                }`}
-              >
-                <span className="font-mono text-[13px] text-flame">{o.area}</span>
-                <p className="text-body leading-relaxed">
-                  <span className="md:hidden text-[11px] uppercase tracking-wide text-mute block mb-1">Found</span>
-                  {o.finding}
-                </p>
-                <p className="text-ink/90 leading-relaxed">
-                  <span className="md:hidden text-[11px] uppercase tracking-wide text-mute block mb-1">Change</span>
-                  {o.change}
-                </p>
-                <p className="text-live text-[14px] leading-snug">→ {o.impact}</p>
-              </div>
+              <details key={o.area} className={`group bg-panel/50 ${i > 0 ? 'border-t border-line' : ''}`}>
+                <summary className="grid grid-cols-[1fr_auto] sm:grid-cols-[170px_1fr_auto] gap-x-6 gap-y-1 items-center px-6 py-4 cursor-pointer list-none hover:bg-panel-2/40 [&::-webkit-details-marker]:hidden">
+                  <span className="font-mono text-[13px] text-flame">{o.area}</span>
+                  <span className="order-last sm:order-none col-span-2 sm:col-span-1 text-live text-[14px]">→ {o.impact}</span>
+                  <span aria-hidden className="text-mute transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 px-6 pb-5">
+                  <p className="text-body leading-relaxed">
+                    <span className="text-[11px] uppercase tracking-wide text-mute block mb-1">Found</span>
+                    {o.finding}
+                  </p>
+                  <p className="text-ink/90 leading-relaxed">
+                    <span className="text-[11px] uppercase tracking-wide text-mute block mb-1">Change</span>
+                    {o.change}
+                  </p>
+                </div>
+              </details>
             ))}
           </div>
         </Block>
@@ -329,20 +393,16 @@ export default function ProjectDetail({ project, onBack }) {
 
       {project.keyFeatures?.length > 0 && (
         <Block tag={tag()} label="Features" title={project.optimisations ? 'What we did' : 'Key features'}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 rounded-lg border border-line overflow-hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
             {project.keyFeatures.map((feat, i) => (
-              <div
-                key={feat.title}
-                className={`px-6 py-6 bg-panel/50 border-line ${i > 0 ? 'border-t' : ''} ${
-                  i === 1 ? 'sm:border-t-0' : ''
-                } ${i % 2 === 1 ? 'sm:border-l' : ''}`}
-              >
-                <p className="flex items-center gap-3 text-ink">
-                  <span className="font-mono text-[12px] text-mute">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="font-serif text-xl">{feat.title}</span>
-                </p>
-                <p className="mt-3 text-body leading-relaxed">{feat.body}</p>
-              </div>
+              <details key={feat.title} className="group rounded-lg border border-line bg-panel/50">
+                <summary className="flex items-center gap-3 px-5 py-4 cursor-pointer list-none text-ink hover:bg-panel-2/40 [&::-webkit-details-marker]:hidden">
+                  <span className="font-mono text-[12px] text-flame">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="flex-1 font-serif text-lg leading-snug">{feat.title}</span>
+                  <span aria-hidden className="text-mute transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="px-5 pb-5 text-body leading-relaxed">{feat.body}</p>
+              </details>
             ))}
           </div>
         </Block>

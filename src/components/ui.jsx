@@ -178,6 +178,7 @@ export function SectionHeader({ tag, label, title, description, meta }) {
 
 // ── Buttons ───────────────────────────────────────────────────────────────────
 const BUTTON = {
+  try: 'shine bg-flame text-canvas font-medium hover:brightness-110',
   primary: 'shine bg-cream text-canvas hover:bg-white',
   ghost: 'bg-panel-2/60 text-ink border border-line hover:bg-panel-2',
 }

@@ -3,7 +3,7 @@ import { FaArrowRight, FaDownload, FaGithub, FaPlay, FaRegFileImage } from 'reac
 import projects from '../data'
 import { SplitText } from './fx'
 import Lightbox from './Lightbox'
-import { Button, Expandable, LiveMeta, Painted, Reveal, SectionHeader, StatRow, TabStrip, Window } from './ui'
+import { Button, LiveMeta, Painted, Reveal, SectionHeader, StatRow, TabStrip, Window } from './ui'
 
 // Tab labels show the file name with any hyphens turned into spaces
 const fileName = (src) => decodeURIComponent(src.split('/').pop()).replace(/\s*-\s*/g, ' ')
@@ -112,9 +112,6 @@ function ProjectBlock({ project, onMoreDetail }) {
           <p className="text-[13px] lg:text-[12px] uppercase tracking-wide text-body">{project.category || 'Project'}</p>
           <h3 className="font-serif text-ink text-3xl sm:text-4xl lg:text-[32px] leading-tight"><SplitText text={project.title} /></h3>
           <p className="text-ink/80 text-lg lg:text-base leading-relaxed lg:leading-snug">{project.tagline}</p>
-          <Expandable collapsed={130} more="Read more">
-            <p className="text-body leading-relaxed lg:text-[14.5px] lg:leading-[1.6] short:text-[14px] short:leading-[1.5]">{project.description}</p>
-          </Expandable>
           {project.role && (
             <p className="text-[13px] text-mute">
               <span className="text-flame">Role</span> · {project.role}
@@ -132,12 +129,17 @@ function ProjectBlock({ project, onMoreDetail }) {
             ))}
           </ul>
           <div className="flex flex-wrap gap-3 pt-2 lg:pt-1">
-            <Button onClick={() => onMoreDetail(project)}>
+            {project.tryNote && (
+              <Button href={project.link} target="_blank" rel="noopener noreferrer" variant="try">
+                <FaPlay size={10} /> {project.linkLabel}
+              </Button>
+            )}
+            <Button onClick={() => onMoreDetail(project)} variant={project.tryNote ? 'ghost' : 'primary'}>
               Read case study <FaArrowRight size={11} />
             </Button>
-            {project.link && (
+            {project.link && !project.tryNote && (
               <Button href={project.link} target="_blank" rel="noopener noreferrer" variant="ghost">
-                <FaPlay size={10} /> {project.linkLabel || 'Watch demo'}
+                <FaPlay size={10} /> Watch demo
               </Button>
             )}
             {project.download && (
@@ -178,7 +180,7 @@ export default function Projects({ onSelectProject }) {
         tag="05"
         label="Projects"
         title="Real software, for real users."
-        description="Case studies from real systems built with teams, from reverse engineering and testing a retrieval augmented generation assistant to delivering a full stack platform end to end, plus personal projects built solo from idea to working product."
+        description="Team and solo builds. Open one to see how it works."
         meta={<LiveMeta label="Featured">{projects.length} case {projects.length === 1 ? 'study' : 'studies'}</LiveMeta>}
       />
 

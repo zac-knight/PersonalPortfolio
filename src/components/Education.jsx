@@ -90,7 +90,6 @@ const DEGREES = [
     live: true,
     name: 'Master of Artificial Intelligence',
     dates: 'Feb 2026 to Jul 2027 (expected)',
-    summary: 'Postgraduate study across advanced machine learning, NLP, data science, trust and governance in AI, human centred design, and an industry project with CRDC.',
     unitsTitle: 'Degree units',
     units: MASTER_UNITS,
     facts: [
@@ -105,7 +104,6 @@ const DEGREES = [
     status: 'Graduated Nov 2025',
     name: 'Bachelor of Information Technology',
     dates: 'Feb 2022 to Nov 2025',
-    summary: 'A Computer Science major with an Engineering Foundations minor, covering microprocessors and networks through to cloud, AI and machine learning.',
     unitsTitle: 'Key units',
     units: findUnits(KEY_BACHELOR_UNITS),
     breadth: DISCIPLINES.map(d => `${d.count} ${d.label}`).join(' · '),
@@ -118,7 +116,7 @@ const DEGREES = [
   },
 ]
 
-function DegreeCard({ file, variant, status, live, name, dates, summary, unitsTitle, units, breadth, facts }) {
+function DegreeCard({ file, variant, status, live, name, dates, unitsTitle, units, breadth, facts }) {
   return (
     <article className="spot h-full flex flex-col rounded-lg overflow-hidden bg-panel border border-line transition-shadow duration-500 hover:shadow-[0_30px_60px_-25px_rgba(0,0,0,0.8)]">
       <Painted variant={variant} className="px-5 pt-5 lg:px-4 lg:pt-4 short:pt-3">
@@ -152,7 +150,6 @@ function DegreeCard({ file, variant, status, live, name, dates, summary, unitsTi
           <span className="text-mute">· {dates}</span>
         </p>
         <h3 className="font-serif text-2xl sm:text-3xl lg:text-[26px] text-ink leading-tight">{name}</h3>
-        <p className="text-body leading-relaxed lg:text-[15px] lg:leading-normal">{summary}</p>
         <dl className="mt-2 lg:mt-1 rounded-lg border border-line overflow-hidden">
           {facts.map(([term, value], i) => (
             <div
@@ -180,7 +177,7 @@ export default function Education() {
         tag="03"
         label="Education"
         title="Grounded in computer science, focused on AI."
-        description="A Computer Science major from QUT, now deepening into artificial intelligence with a master's degree spanning advanced machine learning, NLP, data science and an industry project with CRDC."
+        description="Computer Science, then a master's in AI."
         meta={<LiveMeta label="Enrolled">QUT, Brisbane</LiveMeta>}
       />
 

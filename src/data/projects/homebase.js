@@ -22,6 +22,10 @@ As the product changed I kept the documentation honest. When I removed the Organ
 To try the real extension: download the zip, unzip it, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the unzipped folder, then open a new tab. It reads your own Chrome bookmarks and keeps everything on your device (the server features stay off unless you run the backend and turn sync on). The zip is the latest build from the repository; the source, backend and evaluation are on GitHub.`,
   problemStatement:
     'Bookmarks are write mostly. People save links with good intentions, the folders grow, and finding one later means remembering its exact title. Smart features that fix this usually mean sending your browsing data to a server, which many people do not want. People needed a home page that works fully offline and privately, with optional, honest intelligence that is only turned on by choice and that shows its evidence.',
+  results: [
+    { label: 'Folder suggestions (macro F1)', from: ['0.04', 'Majority baseline'], to: ['0.68', 'MiniLM embeddings'] },
+    { label: 'Search quality (MRR)', from: ['0.900', 'Keyword only'], to: ['0.965', 'Hybrid'], note: 'Vector search alone scored 1.000.' },
+  ],
   architecture: [
     {
       layer: 'Extension',
@@ -91,6 +95,7 @@ To try the real extension: download the zip, unzip it, open chrome://extensions,
   ],
   link: `${base}homebase-demo/`,
   linkLabel: 'Try live demo',
+  tryNote: 'Runs in your browser with sample bookmarks. Nothing to install.',
   download: { href: `${base}downloads/homebase-extension.zip`, label: 'Download the extension' },
   repo: 'https://github.com/zac-knight/Homebase',
   skills: [SiTypescript, FaReact, SiVite, SiTailwindcss, SiGooglechrome, FaPython, SiFastapi, SiPostgresql],

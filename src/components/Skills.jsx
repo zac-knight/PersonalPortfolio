@@ -88,7 +88,7 @@ export default function Skills() {
         tag="04"
         label="Skills"
         title="One toolkit, end to end."
-        description="A full stack toolkit developed across years of study, industry placements and personal projects, from the model to the interface."
+        description="From the model to the interface."
         meta={<LiveMeta label="Toolkit">{TOTAL} technologies</LiveMeta>}
       />
 
@@ -100,10 +100,6 @@ export default function Skills() {
               <h3 className="font-serif text-ink text-3xl mt-3">
                 <SplitText text="Train it. Serve it." /> <SplitText delay={250} className="italic text-flame" text="Ship it." />
               </h3>
-              <p className="mt-6 text-body leading-relaxed max-w-md">
-                Comfortable across the whole pipeline: data wrangling and model training in Python,
-                APIs in Node, Flask or .NET, and polished React front ends on top.
-              </p>
             </div>
             <StatRow stats={STATS} className="border-t border-line" />
           </div>
