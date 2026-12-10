@@ -1,10 +1,11 @@
 import { FaReact } from 'react-icons/fa'
 import { SiNextdotjs, SiTypescript, SiTailwindcss, SiPrisma, SiMysql } from 'react-icons/si'
+import routes from '../routes'
 
 const base = import.meta.env.BASE_URL
 
 const qpsHub = {
-  title: 'QPS Post Course Resource Hub',
+  ...routes.qpsHub,
   // Screenshot frame shape (the captures are 1918 × ~988)
   aspect: '1918 / 988',
   category: 'QUT Capstone × Queensland Police Service',

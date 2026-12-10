@@ -12,11 +12,10 @@ import { finePointer, prefersReduced, useInViewOnce } from '../lib/motion'
 // doubles stage by stage, each new layer sweeping in over the last, until the
 // full-resolution name glows. Then the panel cross-fades into the page.
 // The hero waits via --intro.
-// About 0.5s passes before the app mounts; fading out 7s after mount over 1.2s
-// has the page fully shown ~8.7s after opening (5s of generation, then a 2s hold)
-const INTRO_MS = 7150 // the fade-out starts at INTRO_MS - 150 (keep in sync with .intro in index.css)
+// The sequence lasts 6s: 3.4s of generation, a 1.4s hold, then a 1.2s fade
+const INTRO_MS = 4950 // the fade-out starts at INTRO_MS - 150 (keep in sync with .intro in index.css)
 const EXIT_MS = 1200 // the cross-fade into the site (keep in sync with .intro in index.css)
-const HOLD_MS = 2000 // the finished name stays fully visible this long before the fade
+const HOLD_MS = 1400 // the finished name stays fully visible this long before the fade
 const SAMPLE_MS = INTRO_MS - 150 - HOLD_MS // generation time
 // Ease in and out: slow to start, slow to finish
 const smooth = x => x * x * (3 - 2 * x)

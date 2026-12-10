@@ -1,10 +1,11 @@
 import { FaHtml5 } from 'react-icons/fa'
 import { SiJavascript, SiHuggingface, SiThemoviedatabase, SiPwa } from 'react-icons/si'
+import routes from '../routes'
 
 const base = import.meta.env.BASE_URL
 
 const releaseRadar = {
-  title: 'Release Radar AU',
+  ...routes.releaseRadar,
   aspect: '1512 / 900',
   category: 'Personal project · On device AI and a group recommender',
   role: 'Designer and developer · Solo build',
