@@ -1,10 +1,11 @@
 import { FaPython } from 'react-icons/fa'
 import { SiFastapi, SiPostgresql, SiSupabase, SiOpenai, SiNextdotjs, SiGooglecloud } from 'react-icons/si'
+import routes from '../routes'
 
 const base = import.meta.env.BASE_URL
 
 const crdcHub = {
-  title: 'CRDC Cotton Knowledge Hub',
+  ...routes.crdcHub,
   category: 'RAG analysis · QUT Industry Project × Cotton Research and Development Corporation',
   role: 'Work Integrated Learning Student · Team Leader, Team 16',
   status: 'Phase 1 delivered Oct 2026 · Phase 2 (advanced and graph RAG) in 2027',

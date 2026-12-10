@@ -1,10 +1,11 @@
 import { FaPython, FaReact } from 'react-icons/fa'
 import { SiTypescript, SiTailwindcss, SiVite, SiFastapi, SiPostgresql, SiGooglechrome } from 'react-icons/si'
+import routes from '../routes'
 
 const base = import.meta.env.BASE_URL
 
 const homebase = {
-  title: 'Homebase',
+  ...routes.homebase,
   aspect: '1440 / 900',
   category: 'Personal project · Chrome extension with an optional ML backend',
   role: 'Designer and developer · Solo build',
