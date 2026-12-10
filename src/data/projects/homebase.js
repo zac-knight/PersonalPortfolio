@@ -7,6 +7,17 @@ const base = import.meta.env.BASE_URL
 const homebase = {
   ...routes.homebase,
   aspect: '1440 / 900',
+  // A silent loop of the app being used
+  clip: { src: `${base}projects/homebase/clip.mp4`, poster: `${base}projects/homebase/clip-poster.jpg`,
+    // [start in seconds, tag, what is happening]
+    captions: [
+      [0, 'Easy to use', 'Your bookmarks, organised on every new tab'],
+      [2.9, 'Smart search', 'Finds what you meant, even with typos'],
+      [7.4, 'Data science', 'Usage analytics, with confidence intervals'],
+      [10.7, 'Easy to use', 'Change the whole look in one click'],
+      [15.1, 'Machine learning', 'Optional Python backend vs simple baselines, on made-up test data. Not in this demo.'],
+    ],
+  },
   category: 'Personal project · Chrome extension with an optional ML backend',
   role: 'Designer and developer · Solo build',
   status: 'Try the browser demo (sample bookmarks) · Extension, API and evaluation working · Latest build available to download',

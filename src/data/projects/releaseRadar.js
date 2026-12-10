@@ -7,10 +7,22 @@ const base = import.meta.env.BASE_URL
 const releaseRadar = {
   ...routes.releaseRadar,
   aspect: '1512 / 900',
+  // A silent loop of the app being used
+  clip: { src: `${base}projects/releaseRadar/clip.mp4`, poster: `${base}projects/releaseRadar/clip-poster.jpg`,
+    // [start in seconds, tag, what is happening]
+    captions: [
+      [0, 'Easy to use', 'Pick what you feel like in a couple of clicks'],
+      [6.7, 'AI search', 'Describe a mood in your own words'],
+      [8.4, 'AI search', 'A neural network ranks films by meaning, in your browser'],
+      [11.8, 'Machine learning', 'Friends name films they love…'],
+      [13.9, 'Machine learning', '…and a recommender finds one the whole group should enjoy'],
+      [17.5, 'Data science', 'Films with similar stories are clustered into a map'],
+    ],
+  },
   category: 'Personal project · On device AI and a group recommender',
   role: 'Designer and developer · Solo build',
   status: 'Live · open demo mode, no key needed',
-  notice: 'Due to copyright and licensing laws, I can’t show titles or imagery from real films on this page. The screenshots use made up titles from the app’s demo mode.',
+  notice: 'Due to copyright and licensing laws, I can’t show titles or imagery from real films on this page. The video and screenshots use made up titles from the app’s demo mode.',
   tagline: 'What is in Australian cinemas, what is heading to streaming, and what the whole group will actually agree to watch.',
   description:
     'A release tracker for Australian viewers that asks a few guided questions instead of showing a wall of filters. It uses Australian release dates and services (Stan, Binge, ABC iview), runs a sentence embedding model entirely in the browser so you can search by mood, and includes a Movie Night mode that picks one title for a group and explains why. No backend, no build step, no tracking, and 45 passing tests over the logic that is easiest to get subtly wrong.',
@@ -89,7 +101,7 @@ It is deliberately private: no analytics, no tracking and no server. The API key
   ],
   link: 'https://zac-knight.github.io/ReleaseRadar/',
   linkLabel: 'Open live app',
-  tryNote: 'Runs in your browser in demo mode. No key or sign up needed.',
+  tryNote: 'Runs in your browser. No key or sign up needed.',
   repo: 'https://github.com/zac-knight/ReleaseRadar',
   skills: [SiJavascript, FaHtml5, SiHuggingface, SiThemoviedatabase, SiPwa],
   skillLabels: ['Vanilla JS', 'HTML + CSS', 'Transformers.js', 'TMDB API', 'Service worker'],
