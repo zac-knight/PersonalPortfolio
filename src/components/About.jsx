@@ -144,7 +144,7 @@ export default function About() {
         tag="01"
         label="About"
         title="Curious about AI, and the people who build with it."
-        description="Computer Science graduate, Master of AI postgrad and founding president of a student society, equally at home training a model, shipping a full stack app, or MCing a hackathon."
+        description="I train models, ship apps and build communities around AI."
         meta={<LiveMeta>Brisbane, Australia</LiveMeta>}
       />
 
@@ -189,11 +189,6 @@ export default function About() {
                   </span>
                 </div>
                 <div className="flex flex-col gap-3 p-4 lg:min-h-0 lg:overflow-y-auto thin-scroll">
-                  <p className="rounded-md border border-line bg-panel-2/40 p-4 text-ink/90 leading-relaxed">
-                    I am a Computer Science graduate pursuing a Master of Artificial Intelligence at
-                    QUT, passionate about software development, machine learning, and building
-                    solutions with real world impact.
-                  </p>
                   <div className="rounded-md border border-line bg-panel-2/40 p-4">
                     <p className="text-ink mb-3">Zac · timeline</p>
                     <ul className="flex flex-col gap-2.5">
@@ -210,20 +205,13 @@ export default function About() {
                       ))}
                     </ul>
                   </div>
-                  <p className="px-1 text-body leading-relaxed">
-                    My enthusiasm for AI led me to become founding President of the{' '}
-                    <span className="text-flame">QUT AI &amp; ML Society</span>, combining technical
-                    depth with leadership and community building, sharpening my analytical,
-                    problem solving and communication skills along the way.
-                  </p>
-                  <p className="px-1 text-body leading-relaxed">
-                    I&apos;m open to roles across{' '}
-                    <span className="text-ink">AI, machine learning and data science</span> as well as{' '}
-                    <span className="text-ink">software and systems development</span>, driven by
-                    curiosity and a desire to contribute to the future of technology.
-                  </p>
-                  <div className="mt-1 rounded-md border border-line px-4 py-3 text-mute">
-                    Ask me anything, build anything…
+                  <div className="rounded-md border border-line bg-panel-2/40 p-4">
+                    <p className="text-ink mb-3">Open to roles in</p>
+                    <ul className="flex flex-wrap gap-2">
+                      {['AI & ML', 'Data science', 'Software', 'Systems'].map(role => (
+                        <li key={role} className="chip rounded-md border border-flame/40 bg-flame/10 px-2.5 py-1.5 text-[13px] text-ink">{role}</li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               </div>

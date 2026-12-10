@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { FaArrowRight } from 'react-icons/fa'
-import { Expandable, Painted, Reveal, Window } from './ui'
+import { Painted, Reveal, Window } from './ui'
 import { SplitText } from './fx'
 import Lightbox from './Lightbox'
+import { More, Tiles } from './viz'
 
 const base = import.meta.env.BASE_URL
 
 const CHAPTERS = [
   {
     badge: 'AIML',
+    summary: 'I helped start a student AI society, and a great team and community made it grow.',
+    stats: [['300+', 'Members'], ['115+', 'Hackathon participants'], ['20', 'Hackathon teams'], ['110', 'Industry Night students']],
     label: '01 / Currently',
     name: 'QUT AI & Machine Learning Society',
     role: 'Founding President',
@@ -60,6 +63,8 @@ const CHAPTERS = [
   },
   {
     badge: 'CRDC',
+    summary: 'Working with a team of six to understand and test an AI research assistant.',
+    stats: [['6', 'Students led'], ['1,796', 'Tests built'], ['101', 'Bugs found'], ['240', 'User stories']],
     label: '02 / Industry project',
     name: 'Cotton Research and Development Corporation',
     role: 'Work Integrated Learning Student · Team Leader',
@@ -95,6 +100,8 @@ const CHAPTERS = [
   },
   {
     badge: 'QUT',
+    summary: 'Where I found my love for computer science, and then AI.',
+    stats: [['6.500', 'Master of AI GPA'], ['6.692', 'Bachelor of IT GPA']],
     label: '03 / The degrees',
     name: 'Queensland University of Technology',
     role: 'Master of Artificial Intelligence · Bachelor of IT (Computer Science), graduated',
@@ -112,6 +119,8 @@ const CHAPTERS = [
   },
   {
     badge: 'QPS',
+    summary: 'My first production team, building a training platform for police investigators.',
+    stats: [['110', 'User stories'], ['6', 'Release plans'], ['12', 'Sprint plans'], ['56 min', 'Training demo']],
     label: '04 / First production team',
     name: 'Queensland Police Service',
     role: 'Work Integrated Learning Student',
@@ -138,6 +147,7 @@ const CHAPTERS = [
   },
   {
     badge: 'IKEA',
+    summary: 'On the showroom floor since 2022, where I enjoy helping people find what works for them.',
     label: '05 / The shop floor',
     name: 'IKEA',
     role: 'Sales Coworker',
@@ -210,7 +220,7 @@ function FeatureCard({ href, label, title, body, cta }) {
 // so a tall side column doesn't leave the body column empty.
 const SIDE_LIMIT = 2
 
-function Chapter({ badge, label, name, role, where, body, facts, figures = [], features = [] }) {
+function Chapter({ badge, label, name, role, where, summary, stats, body, facts, figures = [], features = [] }) {
   const [zoomed, setZoomed] = useState(null) // figure index open full screen
   const mediaCount = figures.length + features.length
   const wide = mediaCount > SIDE_LIMIT
@@ -228,9 +238,18 @@ function Chapter({ badge, label, name, role, where, body, facts, figures = [], f
     </Reveal>
   )
 
-  const paragraphs = body.map((para, i) => (
-    <p key={i} className="text-body leading-relaxed">{para}</p>
-  ))
+  const visuals = (
+    <>
+      <p className="font-serif text-ink text-xl sm:text-2xl leading-snug">{summary}</p>
+      {stats && <Tiles stats={stats} />}
+      <More label="Read the story">
+        {body.map((para, i) => (
+          <p key={i} className="text-body leading-relaxed">{para}</p>
+        ))}
+        <Facts facts={facts} />
+      </More>
+    </>
+  )
 
   return (
     <article
@@ -240,38 +259,25 @@ function Chapter({ badge, label, name, role, where, body, facts, figures = [], f
     >
       {header}
 
-      <Expandable collapsed={230} more={`Read more about ${badge}`}>
-
-        {wide ? (
-          <div className="flex flex-col gap-8 lg:gap-6 min-w-0">
-            <Reveal delay={80} className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-8 xl:gap-10">
-              <div className="flex flex-col gap-5 lg:gap-4">{paragraphs}</div>
-              <div className="xl:sticky xl:top-24 xl:self-start">
-                <Facts facts={facts} />
-              </div>
-            </Reveal>
-            {/* Photos and articles share one row on wide screens */}
-            <Reveal delay={120} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 xl:gap-4">
-              {figures.map((fig, i) => <Figure key={fig.file} {...fig} onOpen={() => setZoomed(i)} />)}
-              {features.map(feature => <FeatureCard key={feature.title} {...feature} />)}
-            </Reveal>
-          </div>
-        ) : (
-          <Reveal delay={80} className={`flex flex-col gap-5 ${side ? '' : 'max-w-3xl'}`}>
-            {paragraphs}
-            <div className="mt-2">
-              <Facts facts={facts} />
-            </div>
-          </Reveal>
-        )}
-
-        {side && (
-          <Reveal delay={160} className="flex flex-col gap-5 lg:gap-4 min-w-0">
+      {wide ? (
+        <div className="flex flex-col gap-8 lg:gap-6 min-w-0">
+          <Reveal delay={80} className="flex flex-col gap-5">{visuals}</Reveal>
+          {/* Photos and articles share one row on wide screens */}
+          <Reveal delay={120} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 xl:gap-4">
             {figures.map((fig, i) => <Figure key={fig.file} {...fig} onOpen={() => setZoomed(i)} />)}
             {features.map(feature => <FeatureCard key={feature.title} {...feature} />)}
           </Reveal>
-        )}
-      </Expandable>
+        </div>
+      ) : (
+        <Reveal delay={80} className={`flex flex-col gap-5 min-w-0 ${side ? '' : 'max-w-3xl'}`}>{visuals}</Reveal>
+      )}
+
+      {side && (
+        <Reveal delay={160} className="flex flex-col gap-5 lg:gap-4 min-w-0">
+          {figures.map((fig, i) => <Figure key={fig.file} {...fig} onOpen={() => setZoomed(i)} />)}
+          {features.map(feature => <FeatureCard key={feature.title} {...feature} />)}
+        </Reveal>
+      )}
       {zoomed !== null && (
         <Lightbox
           images={figures.map(f => ({ src: f.src, alt: f.alt, caption: f.caption }))}

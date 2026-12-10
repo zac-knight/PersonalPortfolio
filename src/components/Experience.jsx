@@ -3,7 +3,6 @@ import { FaUsers, FaTools, FaCode, FaProjectDiagram, FaShieldAlt, FaStore, FaSee
 import { motion } from 'framer-motion'
 import { TypeLines } from './fx'
 import { IconBox, LiveMeta, Painted, Reveal, SectionHeader, Window } from './ui'
-import useCompact from '../lib/useCompact'
 
 const experiences = [
   {
@@ -184,10 +183,9 @@ function RoleSummary({ role }) {
 export default function Experience() {
   const [active, setActive] = useState(0)
   const [showAll, setShowAll] = useState(false)
-  const compact = useCompact()
   const exp = sorted[active]
   const PREVIEW = 2
-  const points = compact && !showAll ? exp.points.slice(0, PREVIEW) : exp.points
+  const points = showAll ? exp.points : exp.points.slice(0, PREVIEW)
   const hidden = exp.points.length - PREVIEW
 
   const selectRole = i => {
@@ -201,7 +199,7 @@ export default function Experience() {
         tag="02"
         label="Experience"
         title="A track record of leading, building and shipping."
-        description="From leading a RAG industry project with CRDC and serving as founding President of one of QUT's most active tech societies, to shipping production software for the Queensland Police Service. Pick a role to read its log."
+        description="Pick a role to explore it."
         meta={<LiveMeta label="Now">President, QUT AI &amp; ML Society</LiveMeta>}
       />
 
@@ -248,7 +246,7 @@ export default function Experience() {
                   className="flex flex-col gap-2"
                   lineClass="flex gap-2.5 text-ink/90"
                 />
-                {compact && hidden > 0 && (
+                {hidden > 0 && (
                   <button
                     onClick={() => setShowAll(v => !v)}
                     aria-expanded={showAll}

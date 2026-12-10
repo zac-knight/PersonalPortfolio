@@ -50,9 +50,7 @@ export default function Hero() {
             <SplitText play delay={620} className="italic text-flame" text="learn." />
           </h1>
           <p style={{ '--d': '240ms' }} className="rise text-body text-base sm:text-lg leading-relaxed max-w-2xl">
-            I&apos;m Zac, a Computer Science graduate and Master of Artificial Intelligence
-            postgrad in Brisbane. Founding President of the QUT AI &amp; ML Society, leading a RAG
-            industry project with CRDC, and always shipping something new.
+            I&apos;m Zac, a Master of AI student in Brisbane who builds software people use.
           </p>
           <p style={{ '--d': '360ms' }} className="rise font-mono text-sm text-mute h-5">
             <span className="text-live">$</span>{' '}

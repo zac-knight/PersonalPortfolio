@@ -10,6 +10,7 @@ const releaseRadar = {
   category: 'Personal project · On device AI and a group recommender',
   role: 'Designer and developer · Solo build',
   status: 'Live · open demo mode, no key needed',
+  notice: 'Due to copyright and licensing laws, I can’t show titles or imagery from real films on this page. The screenshots use made up titles from the app’s demo mode.',
   tagline: 'What is in Australian cinemas, what is heading to streaming, and what the whole group will actually agree to watch.',
   description:
     'A release tracker for Australian viewers that asks a few guided questions instead of showing a wall of filters. It uses Australian release dates and services (Stan, Binge, ABC iview), runs a sentence embedding model entirely in the browser so you can search by mood, and includes a Movie Night mode that picks one title for a group and explains why. No backend, no build step, no tracking, and 45 passing tests over the logic that is easiest to get subtly wrong.',
@@ -88,6 +89,7 @@ It is deliberately private: no analytics, no tracking and no server. The API key
   ],
   link: 'https://zac-knight.github.io/ReleaseRadar/',
   linkLabel: 'Open live app',
+  tryNote: 'Runs in your browser in demo mode. No key or sign up needed.',
   repo: 'https://github.com/zac-knight/ReleaseRadar',
   skills: [SiJavascript, FaHtml5, SiHuggingface, SiThemoviedatabase, SiPwa],
   skillLabels: ['Vanilla JS', 'HTML + CSS', 'Transformers.js', 'TMDB API', 'Service worker'],
