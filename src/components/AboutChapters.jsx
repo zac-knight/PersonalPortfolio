@@ -66,7 +66,7 @@ const CHAPTERS = [
     where: 'QUT Industry Project · Aug 2026 to present',
     body: [
       "Through a QUT Industry Project, I lead Team 16: six students across AI, Data Science and Cyber Security streams. We're working on CRDC's Cotton Knowledge Hub, a citation grounded RAG assistant over nearly 2,000 cotton research reports from 1986 to 2025.",
-      'In Phase 1 we reverse engineered the system into requirements and a 240 story backlog, built 1,796 automated tests that surfaced 101 bugs, and mapped the retrieval pipeline, estimating that one relevance checking step accounts for about 86% of the AI reading per question. Phase 2, in 2027, focuses on advanced and graph RAG and on the highest priority security fixes.',
+      'In Phase 1 we reverse engineered the system into requirements and a 240 story backlog, built 1,796 automated tests that surfaced 101 bugs, and mapped the retrieval pipeline, estimating that one relevance checking step accounts for about 86% of the AI reading per question. Phase 2, in 2027, focuses on advanced and graph RAG.',
     ],
     facts: [
       ['Program', 'QUT Industry Project · WIL'],
@@ -100,12 +100,12 @@ const CHAPTERS = [
     role: 'Master of Artificial Intelligence · Bachelor of IT (Computer Science), graduated',
     where: 'Brisbane, Australia · 2022 to present',
     body: [
-      'I graduated with a Bachelor of Information Technology majoring in Computer Science, with a minor in Engineering Foundations, and a 6.6 GPA. The degree covered microprocessors and networks, cloud computing, AI and machine learning.',
-      "Now I'm a postgrad going deeper into AI with a Master of Artificial Intelligence, holding a 6.5 GPA, due in July 2027. Along the way, a capstone with the Queensland Police Service and an industry project with CRDC put coursework in front of real users.",
+      'I graduated with a Bachelor of Information Technology majoring in Computer Science, with a minor in Engineering Foundations, and a 6.692 GPA. The degree covered microprocessors and networks, cloud computing, AI and machine learning.',
+      "Now I'm a postgrad going deeper into AI with a Master of Artificial Intelligence, holding a 6.500 GPA, due in July 2027. Along the way, a capstone with the Queensland Police Service and an industry project with CRDC put coursework in front of real users.",
     ],
     facts: [
-      ['Master of AI', 'Postgraduate · 6.5 / 7.0 GPA · Due July 2027'],
-      ['Bachelor of IT', 'Graduated · 6.6 / 7.0 GPA'],
+      ['Master of AI', 'Postgraduate · 6.500 / 7.0 GPA · Due July 2027'],
+      ['Bachelor of IT', 'Graduated · 6.692 / 7.0 GPA'],
       ['Bachelor major', 'Computer Science'],
       ['Bachelor minor', 'Engineering Foundations'],
     ],
