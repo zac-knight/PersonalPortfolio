@@ -3,6 +3,6 @@ import qpsHub from './projects/qpsHub'
 import homebase from './projects/homebase'
 import releaseRadar from './projects/releaseRadar'
 
-const projects = [crdcHub, qpsHub, releaseRadar, homebase]
+const projects = [crdcHub, qpsHub, homebase, releaseRadar]
 
 export default projects
