@@ -3,8 +3,8 @@
 const routes = {
   crdcHub: { slug: 'crdc-knowledge-hub', title: 'CRDC Cotton Knowledge Hub' },
   qpsHub: { slug: 'qps-resource-hub', title: 'QPS Post Course Resource Hub' },
-  releaseRadar: { slug: 'release-radar', title: 'Release Radar AU' },
   homebase: { slug: 'homebase', title: 'Homebase' },
+  releaseRadar: { slug: 'release-radar', title: 'Release Radar AU' },
 }
 
 export default routes

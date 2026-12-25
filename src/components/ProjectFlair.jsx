@@ -41,17 +41,30 @@ function Radar() {
   )
 }
 
-// Layered waves, like Homebase's animated backgrounds
-function Waves() {
+// Thin flowing ribbons, like Homebase's default Smooth Elegance background
+function Ribbons() {
   return [0, 1, 2].map(i => (
     <svg
       key={i}
       viewBox="0 0 2400 600"
       preserveAspectRatio="none"
-      className="flair-wave absolute bottom-0 left-0 w-[200%] text-flame"
-      style={{ height: 380 + i * 35, opacity: 0.2 - i * 0.045, animationDuration: `${9 + i * 5}s` }}
+      className="flair-wave absolute bottom-10 left-0 w-[200%] text-flame"
+      style={{ height: 320, opacity: 0.55 - i * 0.12, animationDuration: `${18 + i * 7}s` }}
     >
-      <path d="M0 100 Q150 20 300 100 T600 100 T900 100 T1200 100 T1500 100 T1800 100 T2100 100 T2400 100 V600 H0Z" fill="currentColor" />
+      {Array.from({ length: 14 }, (_, k) => {
+        const y = 200 + k * 9 + i * 40
+        const a = 70 + k * 4
+        return (
+          <path
+            key={k}
+            d={`M0 ${y} Q300 ${y - a} 600 ${y} T1200 ${y} T1800 ${y} T2400 ${y}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeOpacity={0.15 + (k % 5) * 0.06}
+          />
+        )
+      })}
     </svg>
   ))
 }
@@ -60,7 +73,7 @@ const BACKDROPS = {
   'crdc-knowledge-hub': Glow,
   'qps-resource-hub': Beacon,
   'release-radar': Radar,
-  homebase: Waves,
+  homebase: Ribbons,
 }
 
 export default function ProjectFlair({ slug }) {

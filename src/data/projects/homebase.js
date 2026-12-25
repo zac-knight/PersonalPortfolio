@@ -1,5 +1,5 @@
 import { FaPython, FaReact } from 'react-icons/fa'
-import { SiTypescript, SiTailwindcss, SiVite, SiFastapi, SiPostgresql, SiGooglechrome } from 'react-icons/si'
+import { SiTypescript, SiTailwindcss, SiVite, SiFastapi, SiGooglechrome, SiOllama } from 'react-icons/si'
 import routes from '../routes'
 
 const base = import.meta.env.BASE_URL
@@ -11,115 +11,127 @@ const homebase = {
   clip: { src: `${base}projects/homebase/clip.mp4`, poster: `${base}projects/homebase/clip-poster.jpg`,
     // [start in seconds, tag, what is happening]
     captions: [
-      [0, 'Easy to use', 'Your bookmarks, organised on every new tab'],
-      [2.9, 'Smart search', 'Finds what you meant, even with typos'],
-      [7.4, 'Data science', 'Usage analytics, with confidence intervals'],
-      [10.7, 'Easy to use', 'Change the whole look in one click'],
-      [15.1, 'Machine learning', 'Optional Python backend vs simple baselines, on made-up test data. Not in this demo.'],
+      [0, 'Easy to use', 'Your bookmarks, favourites and recent pages on every new tab'],
+      [5.5, 'Local AI', 'Ask about your bookmarks in plain words'],
+      [8, 'Private', 'The model runs on your own computer through Ollama'],
+      [12, 'Grounded', 'Every link comes from your library, and you can see the steps'],
     ],
   },
-  category: 'Personal project · Chrome extension with an optional ML backend',
+  category: 'Personal project · Chrome extension with a local AI assistant',
   role: 'Designer and developer · Solo build',
-  status: 'Try the browser demo (sample bookmarks) · Extension, API and evaluation working · Latest build available to download',
-  tagline: 'A new tab page that turns your bookmarks into something you actually use, in looks as different as PSP, Beach and AIML, with search by meaning and answers that only quote what you saved.',
+  status: 'Try the browser demo (sample bookmarks) · Extension and assistant working and tested · Latest build available to download',
+  tagline: 'A new tab page for your bookmarks, with an assistant that runs on your own computer. Ask in plain words to find a page, tidy your folders or pick up where you left off, and nothing changes until you approve it.',
   description:
-    'Homebase replaces Chrome\'s new tab page with a calm, searchable home for bookmarks: your folders in a panel beside a search bar, pinned favourites, a pick up where you left off row, a scratchpad, optional weather and one-click looks including PSP, Beach and AIML. It works fully offline, and nothing leaves the browser unless a feature is switched on. An optional FastAPI server adds hybrid search by meaning, extractive answers with sources, link health checks and suggested folders. Every ML feature is measured against a simple baseline, and the repo states plainly what has and has not been verified. The live demo runs the real new tab page in your browser with a sample library; the server features need the backend, so they are not in it.',
-  fullDescription: `Most people save far more bookmarks than they ever open again. The browser gives them a flat list and a search box that only matches exact words, so the useful link is saved and then effectively lost. Homebase tries to fix that at the place people see most often, the new tab page.
-The extension is the product. It is a Manifest V3 Chrome extension built with TypeScript, React, Vite and Tailwind. The home page is exactly one screen: a greeting, search bar and pinned favourites on the left, and on the right your folders with the links of the open one, which you can reorder, rename, sort and open all at once. Beneath the favourites sit a Pick up where you left off row of recently closed tabs and a scratchpad that saves as you type. A command palette on Ctrl or Cmd K tolerates typos, and an Insights view shows what you use and what you ignore, including exact duplicates. It is local first. Sync is off until you turn it on, optional permissions such as page text, history and weather are requested only when a feature needs them, and everything can be exported or deleted in one click.
-Appearance is a big part of the latest version. One click on a Look sets the theme, background, card style and typeface together: AIML is a magenta neural network breathing behind glass cards, PSP is silky ribbons of light over a deep blue gradient in the style of the handheld console's home screen, and Beach is sky, sea and sand in bands, with a day and a night version. An opening sequence of waves rises over the page and dissolves into it, and it is skipped when reduced motion is on.
-The optional backend is where the machine learning lives. A FastAPI service stores bookmarks in PostgreSQL with pgvector and adds hybrid search that fuses BM25 and embedding results by rank, an "ask your bookmarks" feature that returns quoted sentences with their sources (or an honest "nothing relevant"), a link checker, and clustering and tagging that suggest folders. I chose extractive answers on purpose: quoting is less fluent than a generative model, but it cannot invent anything and no bookmark text goes to a third party.
-I treated the ML as something to be tested, not assumed. Each feature has a dependency free baseline (keyword search, a hashing embedder, "most recent" and "most frequent" for the recommender), a labelled dataset of made up bookmarks and queries, and an evaluation script that reports intervals rather than bare averages. The write up includes results that went against my expectations, and a status document lists what is verified, what is written but untested, and what is not built.
-As the product changed I kept the documentation honest. When I removed the Organise page from the extension, the server endpoints behind it stayed and stayed tested, and the status document says what the extension no longer shows.
-To try the real extension: download the zip, unzip it, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the unzipped folder, then open a new tab. It reads your own Chrome bookmarks and keeps everything on your device (the server features stay off unless you run the backend and turn sync on). The zip is the latest build from the repository; the source, backend and evaluation are on GitHub.`,
+    'Homebase replaces Chrome\'s new tab page with a calm home for bookmarks: a greeting and search bar, favourites, recently closed pages and your folders, with 29 themes to choose from. Its Chat page lets you ask about your library in plain words, using a small language model (qwen3:8b) running on your own computer through Ollama, so bookmarks and history are not sent to an AI service. The assistant can look things up and suggest moves, renames or removals of duplicates, but each change is a card you approve or dismiss, with Undo. I tested it with 78 questions that have known answers, and wrote down where it still falls short. The live demo runs the real new tab page with sample bookmarks; Chat needs Ollama on your own machine, so it does not answer there.',
+  fullDescription: `Most people save far more bookmarks than they ever open again. The browser gives them a flat list and a search box that only matches exact words, so a useful link gets saved and then is effectively lost. Homebase tries to help at the place people see most often, the new tab page.
+The page itself is a Manifest V3 Chrome extension built with TypeScript, React, Vite and Tailwind. It shows a greeting and search bar in the middle, favourites you can drag into order, a Pick up where you left off row of recently closed pages, and your bookmarks one folder at a time, where you can paste a link to add one, rename, sort, remove with undo, or open a whole folder as a tab group. Ctrl or Cmd K opens a command palette that forgives typos, and Insights shows what you use, what is gathering dust and any exact duplicates.
+The biggest change in this version is Chat. You can ask things like "something about making bread", "what have I never opened?", "clean up my duplicate bookmarks" or "where was I yesterday?". A tool loop gives the model a small set of tools: search by words and by meaning, read usage, list folders, look at recent pages, and suggest a move, rename or removal. The model decides which tool to call, but the code decides what each tool is allowed to do. Change tools are only offered when your own words ask for a change, the links under an answer come from tool results rather than from text the model wrote, and only a spare copy of a page can ever be removed.
+I chose to run the model locally through Ollama so that nothing about your bookmarks or history goes to a cloud AI service. That costs speed and polish: answers take about seven seconds on a 24 GB Mac, and the setup needs a few terminal commands. A "Show your working" toggle lists each step the assistant took, so you can check how it reached an answer.
+To see whether it worked, I wrote 78 questions with known answers over a demo library of 58 pages and two planted duplicates. qwen3:8b with search by words and meaning passed 73, against 62 with words only and 46 for the smaller llama3.2:3b. Reading the failures led to fixes that took the first version from 66 to 73, and 12 new questions written before the fixes went from 6 to 12. These numbers need care: I wrote both the questions and the assistant, the fixes came from those same failures, and follow-up questions are barely tested, so results on a real library will likely be worse.
+Appearance still matters to me. There are 29 themes in light and dark, each with its own moving background, such as snowflakes, blossom on the wind or a small neural network passing signals, picked in a wardrobe style settings page. With reduce motion switched on, the backgrounds hold still.
+An optional FastAPI server from the earlier version is still there for anyone who wants sync. It adds hybrid search, quoted answers with sources and dead link checks, and its own models are measured against simple baselines.
+To try the real extension: download the zip, unzip it, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the unzipped folder, then open a new tab. The page works straight away. For Chat, install Ollama, pull qwen3:8b and nomic-embed-text, and allow your extension's ID in OLLAMA_ORIGINS; Chat shows the exact command if this step is missing.`,
   problemStatement:
-    'Bookmarks are write mostly. People save links with good intentions, the folders grow, and finding one later means remembering its exact title. Smart features that fix this usually mean sending your browsing data to a server, which many people do not want. People needed a home page that works fully offline and privately, with optional, honest intelligence that is only turned on by choice and that shows its evidence.',
+    'Bookmarks are write mostly. People save links with good intentions, the folders grow, and finding one later means remembering its exact title. An assistant that understands plain questions could help, but most send your browsing data to a cloud service, and an assistant that can change your bookmarks needs firm limits. The challenge was a helpful assistant that stays on your computer and cannot change anything without your say.',
   results: [
-    { label: 'Folder suggestions (macro F1)', from: ['0.04', 'Majority baseline'], to: ['0.68', 'MiniLM embeddings'] },
-    { label: 'Search quality (MRR)', from: ['0.900', 'Keyword only'], to: ['0.965', 'Hybrid'], note: 'Vector search alone scored 1.000.' },
+    { label: 'Assistant test questions passed (qwen3:8b)', from: ['62/78', 'Search by words only'], to: ['73/78', 'Words and meaning'] },
+    { label: 'Reworded searches found', from: ['4/18', 'Words only'], to: ['13/18', 'Words and meaning'] },
+    {
+      label: 'After reading the failures',
+      from: ['66/78', 'First version'],
+      to: ['73/78', 'After fixes'],
+      note: 'I wrote both the questions and the fixes, so expect lower scores on a real library.',
+    },
   ],
   architecture: [
     {
-      layer: 'Extension',
+      layer: 'New tab page',
       detail:
-        'Manifest V3, TypeScript and React with Vite and Tailwind. A service worker handles sync, the link check schedule and optional page text capture. A single wrapper isolates every chrome.* call, so the whole UI also runs in a normal browser tab with a sample library for development and tests.',
+        'Manifest V3, TypeScript and React with Vite and Tailwind. A single wrapper isolates every chrome.* call, so the same page also runs in a normal browser tab with a sample library, which is how the demo and the browser tests work.',
     },
     {
-      layer: 'Local intelligence',
+      layer: 'Assistant',
       detail:
-        'Typo tolerant search and a small recommender run on the device with no embeddings, so the new tab is instant and private. Appearance is only CSS variables and data attributes, so adding a theme is a single line, and a Look such as PSP, Beach or AIML is just a saved combination of those settings.',
+        'A tool loop in the page. The model picks from tools that look things up (search, usage, folders, recent pages) or suggest changes (move, rename, remove a spare copy). Each tool checks its own limits, so the rules hold even if the model ignores its instructions.',
     },
     {
-      layer: 'Backend',
+      layer: 'Local models',
       detail:
-        'FastAPI with one router per area: sign in, sync, search, organise, insights, jobs and account. Bookmarks are keyed on their cleaned canonical URL rather than Chrome\'s per device ID, which makes sync an idempotent upsert that is safe to retry.',
+        'Ollama on your own computer runs qwen3:8b for answers and nomic-embed-text for search by meaning. Meaning and word search results are merged with reciprocal rank fusion, and search falls back to words alone if the embedding model is missing.',
     },
     {
-      layer: 'Data and ML',
+      layer: 'Safeguards',
       detail:
-        'PostgreSQL with pgvector holds relational data and vectors in one database. A pipeline canonicalises URLs, builds features and exports Parquet. Models cover hybrid search (BM25 plus embeddings fused by rank), clustering, folder tagging, a recommender and extractive question answering.',
+        'Suggested changes appear as cards to approve or dismiss, each with Undo. Change tools are only offered when you ask for a change, links come from tool results, and reading history needs a button press plus Chrome\'s permission.',
+    },
+    {
+      layer: 'Optional server',
+      detail:
+        'FastAPI with PostgreSQL and pgvector, keyed on cleaned web addresses so sync is safe to retry. It adds hybrid search, quoted answers, clustering, tagging and a recommender, each evaluated against a simple baseline.',
     },
     {
       layer: 'Quality',
       detail:
-        '28 extension unit tests, Playwright browser tests (keyboard only search, undoable deletes, an axe accessibility audit of every view and every colour theme in light and dark, a 5,000 bookmark run), a test that loads the real built extension into Chromium, and backend API, ML and pipeline tests.',
+        '101 unit tests, 36 API tests and 63 Playwright browser tests, including accessibility checks of every theme in light and dark, plus the 78 question assistant evaluation. PostgreSQL, Docker, the Fly.io deploy and Google sign in are written but not yet run.',
     },
   ],
   keyFeatures: [
     {
-      title: 'A home you actually use',
-      body: 'A folder panel beside search and pinned favourites, drag and drop, one click removal with undo that restores the bookmark to its exact place, recently closed tabs to pick up from, a scratchpad, and a page that fits the window so there is nothing to scroll.',
+      title: 'Ask your bookmarks',
+      body: 'Search by what a page was about, ask what you use most or have never opened, find duplicates, or ask where you were yesterday and reopen those pages as a tab group.',
     },
     {
-      title: 'Search by meaning',
-      body: 'Server side hybrid search fuses keyword and embedding rankings. On the demo set, hybrid beat keyword only (MRR 0.965 vs 0.900), but plain vector search scored 1.000, so I documented that hybrid is not automatically better.',
+      title: 'Suggestions, not actions',
+      body: 'Moves, renames and removals are cards with before and after, an Approve button and Undo. Only a spare copy of a page can be removed, and nothing moves until you say so.',
     },
     {
-      title: 'Grounded answers',
-      body: 'Ask a question and get quoted sentences from your own bookmarks, each citing its source, or an honest "nothing relevant". Extractive by design, so it cannot make anything up.',
+      title: 'Runs on your computer',
+      body: 'The model runs through Ollama on your own machine, so your bookmarks, usage and history are not sent to an AI service. Without Ollama, the rest of the page still works.',
     },
     {
-      title: 'Suggested folders',
-      body: 'Clustering and tagging propose where bookmarks belong, but never move anything on their own. Folder suggestion reached 0.68 macro F1 with MiniLM embeddings against 0.04 for a majority baseline.',
+      title: 'Show your working',
+      body: 'Each answer can list the steps behind it, and the links underneath come from your own library rather than from text the model wrote.',
     },
     {
-      title: 'Local first and minimal permissions',
-      body: 'Works fully offline. Page reading, history and identity are optional permissions requested only when the matching feature is switched on, and sync, export and a delete everything button (vectors included) are all explicit.',
+      title: 'A calm home page',
+      body: 'Greeting and search, favourites, recently closed pages and one folder at a time, with a typo tolerant command palette on Ctrl or Cmd K, a weather chip and Insights.',
     },
     {
-      title: 'Insights and link health',
-      body: 'Usage charts with intervals rather than bare averages, exact duplicates, a weekly digest, and dead link detection when synced.',
+      title: 'A wardrobe of themes',
+      body: '29 themes in light and dark, each with its own moving background that also plays as the opening animation, plus accent, card, corner, typeface and motion settings.',
     },
     {
-      title: 'Make it yours',
-      body: 'Sixteen one-click looks including PSP, Beach (day and night) and AIML, black or white colour pairs, custom accents, backgrounds from aurora to a neural network or your own picture, animated waves, glass, solid or outline cards, five typefaces and animations you can turn down or off.',
+      title: 'Tested, with caveats',
+      body: '78 questions with known answers compare models and search methods. The write up shows the before and after, and is clear about what the numbers cannot tell you.',
     },
     {
-      title: 'Honest documentation',
-      body: 'Separate documents cover the evaluation with caveats, a status page of verified versus untested work, design trade offs, and a threat model of what data exists, where it lives and who can see it.',
+      title: 'Asks only when needed',
+      body: 'History, open tabs and page text are optional permissions, requested only when you turn on the feature that needs them. Everything can be exported or deleted from Settings.',
     },
   ],
   businessImpact: [
-    { stat: '80+', label: 'Automated tests' },
-    { stat: '16', label: 'One-click looks' },
-    { stat: '0.68', label: 'Folder tagging macro F1' },
-    { stat: '100%', label: 'Offline capable' },
+    { stat: '73/78', label: 'Assistant test questions' },
+    { stat: '200', label: 'Automated tests' },
+    { stat: '29', label: 'Themes, light and dark' },
+    { stat: '0', label: 'Bookmarks sent to an AI service' },
   ],
   link: `${base}homebase-demo/`,
   linkLabel: 'Try live demo',
-  tryNote: 'Runs in your browser with sample bookmarks. Nothing to install.',
+  tryNote: 'Runs in your browser with sample bookmarks. Chat needs Ollama on your own computer, so it does not answer in the demo.',
   download: { href: `${base}downloads/homebase-extension.zip`, label: 'Download the extension' },
   repo: 'https://github.com/zac-knight/Homebase',
-  skills: [SiTypescript, FaReact, SiVite, SiTailwindcss, SiGooglechrome, FaPython, SiFastapi, SiPostgresql],
-  skillLabels: ['TypeScript', 'React', 'Vite', 'Tailwind', 'Chrome MV3', 'Python', 'FastAPI', 'Postgres + pgvector'],
+  skills: [SiTypescript, FaReact, SiVite, SiTailwindcss, SiGooglechrome, SiOllama, FaPython, SiFastapi],
+  skillLabels: ['TypeScript', 'React', 'Vite', 'Tailwind', 'Chrome MV3', 'Ollama (qwen3:8b)', 'Python', 'FastAPI'],
   images: [
     `${base}projects/homebase/Home.png`,
-    `${base}projects/homebase/PSP.png`,
-    `${base}projects/homebase/Beach.png`,
-    `${base}projects/homebase/Search.png`,
+    `${base}projects/homebase/Chat.png`,
+    `${base}projects/homebase/Suggested changes.png`,
     `${base}projects/homebase/Insights.png`,
-    `${base}projects/homebase/Settings.png`,
+    `${base}projects/homebase/Theme wardrobe.png`,
+    `${base}projects/homebase/Winter Snow.png`,
+    `${base}projects/homebase/Cherry Blossom.png`,
+    `${base}projects/homebase/Deep Carbon.png`,
   ],
-
 }
 
 export default homebase
